@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // YAROK14 contact form backend. Requires a PHP-enabled web host with mail() enabled.
 const RECIPIENT_EMAIL = 'info@yarok14.com';
+const PERSONAL_EMAIL = 'bibinnbiji924@gmail.com';
 const SENDER_EMAIL = 'no-reply@yarok14.com';
 
 function redirect_with_status(string $status): never {
@@ -60,6 +61,7 @@ $body = "A new enquiry was submitted through yarok14.com.\n\n"
 $headers = [
     'From: YAROK14 Website <' . SENDER_EMAIL . '>',
     'Reply-To: ' . $email,
+    'Cc: ' . PERSONAL_EMAIL,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'X-Mailer: PHP/' . phpversion(),
