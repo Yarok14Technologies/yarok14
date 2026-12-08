@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -64,14 +65,13 @@
       </div>
 
       <div class="form-card">
-        <!-- Replace the placeholder below with the deployed Google Apps Script Web App URL ending in /exec. -->
         <form id="yarok14ContactForm"
-              action="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+              action="https://script.google.com/macros/s/AKfycbzBfLO4tQZYZ0XnsYJRS2PaxS9UH1kqHggIRnlZzl4pePDqOg5etjYf5LnY9oDcwRAB0Q/exec"
               method="POST"
               accept-charset="UTF-8">
+
           <input type="hidden" name="source" value="YAROK14 website contact form">
 
-          <!-- Honeypot: legitimate visitors should leave this field empty. -->
           <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
             <label for="_honey">Leave this field empty</label>
             <input id="_honey" type="text" name="_honey" tabindex="-1" autocomplete="off">
@@ -206,31 +206,10 @@
 
       if (!form) return;
 
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('status') === 'success' && status) {
-        status.textContent = 'Thank you. Your enquiry has been submitted. YAROK14 will review it and respond by email.';
-        form.reset();
-        window.history.replaceState({}, document.title, window.location.pathname);
-      } else if (params.get('status') === 'error' && status) {
-        status.textContent = 'We could not confirm submission. Please try again or email info@yarok14.com.';
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-
-      form.addEventListener('submit', function (event) {
-        if (form.action.indexOf('PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') !== -1) {
-          event.preventDefault();
-          status.textContent = 'Setup is incomplete: add your deployed Google Apps Script Web App URL to the form action.';
-          return;
-        }
-
-        if (!form.reportValidity()) {
-          event.preventDefault();
-          return;
-        }
-
+      form.addEventListener('submit', function () {
         button.disabled = true;
         button.textContent = 'Submitting…';
-        status.textContent = 'Submitting your enquiry. Please wait; do not refresh this page. A confirmation page should appear after submission.';
+        status.textContent = 'Submitting your enquiry. Please wait for the confirmation page.';
       });
     })();
   </script>
