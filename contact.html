@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Contact | YAROK14 technology and engineering"><title>Contact | YAROK14</title><link rel="icon" href="assets/yarok14-brand-logo.png"><link rel="stylesheet" href="assets/style.css"></head><body><div class="topbar"><div class="container"><span>YAROK14 · Engineering what comes next</span><span>Kerala, India · <a href="mailto:info@yarok14.com">info@yarok14.com</a></span></div></div>
+<div class="nav-wrap"><nav class="container"><a class="brand brand-header" href="index.html"><img src="assets/yarok14-brand-logo.png" alt="YAROK14 Advanced Engineering Solutions"></a><div class="navlinks"><a class="" href="index.html">Home</a><a class="" href="about.html">About</a><a class="" href="services.html">Services</a><a class="" href="platforms.html">Platforms</a><a class="" href="catalogue.html">IP Catalogue</a><a class="" href="applications.html">Industries</a><a class="" href="research.html">Research</a><a class="" href="careers.html">Careers</a><a href="contact.html">Contact</a></div><a class="nav-cta" href="contact.html">Start a conversation ↗</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button></nav></div><section class="page-hero"><div class="container"><div class="crumb"><a href="index.html">Home</a> / Let's discuss what you're building</div><div class="eyebrow">Contact</div><h1>Let's discuss what you're building</h1><p class="lead">Tell us about your technical challenge, intended outcome, current stage and the kind of support you are looking for.</p></div></section><section class="section"><div class="container form-wrap"><div><div class="eyebrow">Start a conversation</div><h2>Bring us the problem. We'll help define the path.</h2><p style="color:var(--muted)">For project enquiries, partnerships, internships and general questions, use the form or email our public contact address.</p><div class="card"><div class="iconbox">✉</div><h3>Business enquiries</h3><p><a href="mailto:info@yarok14.com" style="color:var(--blue);font-weight:750">info@yarok14.com</a></p><p>Kerala, India</p></div><p class="form-note">Please do not submit passwords, personal financial information or highly sensitive confidential material through this form.</p></div>
+<div class="form-card"><form id="yarok14ContactForm" action="contact-submit.php" method="POST" accept-charset="UTF-8">
+<input type="text" name="website" id="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" aria-label="Leave this field empty"><div class="form-grid"><div class="field"><label for="name">Full name *</label><input id="name" name="name" type="text" maxlength="100" autocomplete="name" required></div><div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div><div class="field"><label for="organisation">Organisation</label><input id="organisation" name="organisation" type="text" maxlength="150" autocomplete="organization"></div><div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div><div class="field full"><label for="interest">Area of interest *</label><select id="interest" name="interest" required>
+<option value="">Select a category</option>
+<optgroup label="Engineering & business enquiries">
+<option>Semiconductor & digital hardware</option>
+<option>AI / machine learning</option>
+<option>Embedded systems & IoT</option>
+<option>Software engineering</option>
+<option>Data engineering & analytics</option>
+<option>Cloud / DevOps / infrastructure</option>
+<option>Cybersecurity & secure engineering</option>
+<option>Industrial / enterprise integration</option>
+<option>Research / collaboration</option>
+<option>Careers / internship</option>
+</optgroup>
+<optgroup label="Semiconductor IP catalogue">
+<option>CPU &amp; Processor IP</option>
+<option>GPU &amp; Graphics IP</option>
+<option>NPU &amp; AI Accelerator IP</option>
+<option>DSP &amp; Vector Processing IP</option>
+<option>Memory Controller &amp; Memory Interface IP</option>
+<option>Cache &amp; Memory Subsystem IP</option>
+<option>SoC Infrastructure &amp; NoC IP</option>
+<option>High-Speed Connectivity IP (PCIe, CXL, UCIe)</option>
+<option>Ethernet &amp; Networking IP</option>
+<option>Multimedia &amp; ISP IP</option>
+<option>Wireless Connectivity IP (5G, Wi-Fi, Bluetooth)</option>
+<option>Security &amp; Protection IP</option>
+<option>FPGA &amp; Embedded Compute IP</option>
+<option>Design Automation &amp; Verification IP</option>
+</optgroup>
+<option>Other</option>
+</select></div><div class="field full"><label for="message">Tell us about your requirement *</label><textarea id="message" name="message" maxlength="5000" required placeholder="Project context, goals, timeline and relevant constraints…"></textarea></div></div><button class="btn" type="submit">Submit enquiry ↗</button><p id="formStatus" class="form-note" role="status" aria-live="polite"></p><p class="form-note">By submitting, you agree that YAROK14 may use the information to respond to this enquiry.</p></form><script>
+(function () {
+  const status = new URLSearchParams(window.location.search).get('status');
+  const message = document.getElementById('formStatus');
+  if (!message) return;
+  if (status === 'success') message.textContent = 'Thank you. Your enquiry has been submitted.';
+  else if (status === 'error') message.textContent = 'Your enquiry could not be sent. Please try again or email info@yarok14.com.';
+  if (status) history.replaceState({}, document.title, window.location.pathname);
+})();
+</script></div></div></section><footer class="footer"><div class="container"><div class="footer-grid">
+<div><a class="brand brand-footer" href="index.html"><img src="assets/yarok14-brand-logo.png" alt="YAROK14 Advanced Engineering Solutions"></a><p>Semiconductors, intelligent systems and digital engineering. Building practical technology capabilities across hardware and software.</p></div>
+<div><h4>Explore</h4><div class="footer-links"><a href="about.html">About YAROK14</a><a href="services.html">Services</a><a href="platforms.html">Platforms</a><a href="catalogue.html">IP Catalogue</a></div></div>
+<div><h4>Technology</h4><div class="footer-links"><a href="applications.html">Industries</a><a href="research.html">Research</a><a href="engagements.html">Engagement model</a><a href="careers.html">Careers</a></div></div>
+<div><h4>Connect</h4><div class="footer-links"><a href="contact.html">Contact</a><a href="mailto:info@yarok14.com">info@yarok14.com</a><a href="https://www.yarok14.com">www.yarok14.com</a></div></div>
+</div><div class="footer-bottom"><span>© 2026 YAROK14. All rights reserved.</span><span>Capabilities and roadmap items are subject to project scope and feasibility.</span></div></div></footer><script src="assets/config.js"></script><script src="assets/app.js"></script></body></html>
