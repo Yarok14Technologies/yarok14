@@ -22,14 +22,14 @@
         <img src="assets/yarok14-brand-logo.png" alt="YAROK14 Advanced Engineering Solutions">
       </a>
       <div class="navlinks">
-        <a class="" href="index.html">Home</a>
-        <a class="" href="about.html">About</a>
-        <a class="" href="services.html">Services</a>
-        <a class="" href="platforms.html">Platforms</a>
-        <a class="" href="catalogue.html">IP Catalogue</a>
-        <a class="" href="applications.html">Industries</a>
-        <a class="" href="research.html">Research</a>
-        <a class="" href="careers.html">Careers</a>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="platforms.html">Platforms</a>
+        <a href="catalogue.html">IP Catalogue</a>
+        <a href="applications.html">Industries</a>
+        <a href="research.html">Research</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html" aria-current="page">Contact</a>
       </div>
       <a class="nav-cta" href="contact.html">Start a conversation ↗</a>
@@ -60,25 +60,22 @@
           <p>Kerala, India</p>
         </div>
 
-        <p class="form-note">Please do not submit passwords, personal financial information or highly sensitive confidential material through this form.</p>
+        <p class="form-note">Please do not submit passwords, personal financial information, proprietary RTL, confidential designs or highly sensitive material through this public form.</p>
       </div>
 
       <div class="form-card">
+        <!-- Replace the placeholder below with the deployed Google Apps Script Web App URL ending in /exec. -->
         <form id="yarok14ContactForm"
-              action="https://formsubmit.co/info@yarok14.com"
+              action="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
               method="POST"
               accept-charset="UTF-8">
+          <input type="hidden" name="source" value="YAROK14 website contact form">
 
-          <!-- FormSubmit sends each enquiry to the company inbox and CCs the personal inbox. -->
-          <input type="hidden" name="_subject" value="New website enquiry - YAROK14">
-          <input type="hidden" name="_cc" value="bibinnbiji924@gmail.com">
-          <input type="hidden" name="_replyto" id="formReplyTo" value="">
-          <input type="hidden" name="_next" value="https://www.yarok14.com/contact.html?status=success">
-          <input type="hidden" name="_url" value="https://www.yarok14.com/contact.html">
-
-          <!-- Honeypot field for basic bot filtering. Leave it empty. -->
-          <input type="text" name="_honey" tabindex="-1" autocomplete="off"
-                 aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+          <!-- Honeypot: legitimate visitors should leave this field empty. -->
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+            <label for="_honey">Leave this field empty</label>
+            <input id="_honey" type="text" name="_honey" tabindex="-1" autocomplete="off">
+          </div>
 
           <div class="form-grid">
             <div class="field">
@@ -140,35 +137,14 @@
             <div class="field full">
               <label for="message">Tell us about your requirement *</label>
               <textarea id="message" name="message" maxlength="5000" required
-                        placeholder="Project context, goals, timeline and relevant constraints…"></textarea>
+                placeholder="Project context, goals, timeline and relevant constraints…"></textarea>
             </div>
           </div>
 
-          <button class="btn" type="submit">Submit enquiry ↗</button>
+          <button class="btn" id="submitButton" type="submit">Submit enquiry ↗</button>
           <p id="formStatus" class="form-note" role="status" aria-live="polite"></p>
           <p class="form-note">By submitting, you agree that YAROK14 may use the information to respond to this enquiry.</p>
         </form>
-
-        <script>
-        (function () {
-          const form = document.getElementById('yarok14ContactForm');
-          const email = document.getElementById('email');
-          const replyTo = document.getElementById('formReplyTo');
-          const status = document.getElementById('formStatus');
-
-          if (!form || !email || !replyTo) return;
-
-          form.addEventListener('submit', function () {
-            replyTo.value = email.value.trim();
-          });
-
-          const params = new URLSearchParams(window.location.search);
-          if (params.get('status') === 'success' && status) {
-            status.textContent = 'Thank you. Your enquiry has been submitted successfully.';
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-        })();
-        </script>
       </div>
     </div>
   </section>
@@ -222,5 +198,41 @@
 
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('yarok14ContactForm');
+      const status = document.getElementById('formStatus');
+      const button = document.getElementById('submitButton');
+
+      if (!form) return;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('status') === 'success' && status) {
+        status.textContent = 'Thank you. Your enquiry has been submitted. YAROK14 will review it and respond by email.';
+        form.reset();
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (params.get('status') === 'error' && status) {
+        status.textContent = 'We could not confirm submission. Please try again or email info@yarok14.com.';
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      form.addEventListener('submit', function (event) {
+        if (form.action.indexOf('PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') !== -1) {
+          event.preventDefault();
+          status.textContent = 'Setup is incomplete: add your deployed Google Apps Script Web App URL to the form action.';
+          return;
+        }
+
+        if (!form.reportValidity()) {
+          event.preventDefault();
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'Submitting…';
+        status.textContent = 'Submitting your enquiry. Please wait; do not refresh this page. A confirmation page should appear after submission.';
+      });
+    })();
+  </script>
 </body>
 </html>

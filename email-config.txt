@@ -1,0 +1,21 @@
+YAROK14 TECH CONTACT EMAIL CONFIGURATION
+========================================
+
+Primary recipient (To):
+info@yarok14.com
+
+Copy recipient (CC):
+bibinnbiji924@gmail.com
+
+Reply-To:
+The email address entered by the website visitor.
+
+Sender display name:
+YAROK14 TECH Website
+
+Where to change:
+Open Code.gs and edit the CONFIG object near the top.
+
+Do not put passwords, Gmail app passwords, API keys, or other secrets in
+this file. The script uses Google's MailApp service and requires owner
+authorization during setup.
