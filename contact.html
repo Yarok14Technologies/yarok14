@@ -88,6 +88,17 @@
               <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
             </div>
 
+            <div class="field full" id="emailVerificationPanel">
+              <p class="form-note" style="margin:0 0 10px">Verify that you can receive email at this address before submitting your enquiry.</p>
+              <button class="btn" id="sendOtpButton" type="button">Send verification code</button>
+              <div id="otpEntry" hidden style="margin-top:14px">
+                <label for="otp">Six-digit verification code *</label>
+                <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+                <button class="btn" id="verifyOtpButton" type="button" style="margin-top:10px">Verify email</button>
+              </div>
+              <p id="verificationStatus" class="form-note" role="status" aria-live="polite"></p>
+            </div>
+
             <div class="field">
               <label for="organisation">Organisation</label>
               <input id="organisation" name="organisation" type="text" maxlength="150" autocomplete="organization">
@@ -141,10 +152,11 @@
             </div>
           </div>
 
-          <button class="btn" id="submitButton" type="submit">Submit enquiry ↗</button>
+          <button class="btn" id="submitButton" type="submit" disabled>Submit enquiry ↗</button>
           <p id="formStatus" class="form-note" role="status" aria-live="polite"></p>
           <p class="form-note">By submitting, you agree that YAROK14 may use the information to respond to this enquiry.</p>
         </form>
+      </div>
       </div>
     </div>
   </section>
@@ -201,15 +213,232 @@
   <script>
     (function () {
       const form = document.getElementById('yarok14ContactForm');
-      const status = document.getElementById('formStatus');
-      const button = document.getElementById('submitButton');
-
       if (!form) return;
 
-      form.addEventListener('submit', function () {
-        button.disabled = true;
-        button.textContent = 'Submitting…';
-        status.textContent = 'Submitting your enquiry. Please wait for the confirmation page.';
+      const emailInput = document.getElementById('email');
+      const otpInput = document.getElementById('otp');
+      const otpEntry = document.getElementById('otpEntry');
+      const sendButton = document.getElementById('sendOtpButton');
+      const verifyButton = document.getElementById('verifyOtpButton');
+      const submitButton = document.getElementById('submitButton');
+      const verificationStatus = document.getElementById('verificationStatus');
+      const formStatus = document.getElementById('formStatus');
+      const endpoint = form.action;
+
+      let verifiedEmail = '';
+      let verificationToken = '';
+      let requestInProgress = false;
+
+      function currentEmail() {
+        return emailInput.value.trim().toLowerCase();
+      }
+
+      function invalidateVerification() {
+        verifiedEmail = '';
+        verificationToken = '';
+        submitButton.disabled = true;
+        sendButton.disabled = false;
+        verifyButton.disabled = false;
+        otpInput.readOnly = false;
+        emailInput.readOnly = false;
+        verificationStatus.textContent = 'Email address changed. Request and complete verification again.';
+      }
+
+      function postToBackend(action, values) {
+        return new Promise((resolve, reject) => {
+          const requestId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+            ? window.crypto.randomUUID()
+            : String(Date.now()) + Math.random().toString(36).slice(2);
+
+          const frameName = 'y14_backend_' + requestId.replace(/[^a-zA-Z0-9]/g, '');
+          const iframe = document.createElement('iframe');
+          iframe.name = frameName;
+          iframe.title = 'Contact form processing';
+          iframe.style.display = 'none';
+          iframe.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(iframe);
+
+          let finished = false;
+          const timeout = window.setTimeout(() => {
+            finish();
+            reject(new Error('The server did not respond. Please try again.'));
+          }, 30000);
+
+          function finish() {
+            if (finished) return;
+            finished = true;
+            window.clearTimeout(timeout);
+            window.removeEventListener('message', onMessage);
+            iframe.remove();
+          }
+
+          function onMessage(event) {
+            const response = event.data;
+            if (event.source !== iframe.contentWindow ||
+                !response ||
+                response.type !== 'Y14_CONTACT_BACKEND' ||
+                response.requestId !== requestId) return;
+            finish();
+            resolve(response.result || { ok: false, message: 'Unexpected server response.' });
+          }
+
+          window.addEventListener('message', onMessage);
+
+          const postForm = document.createElement('form');
+          postForm.method = 'POST';
+          postForm.action = endpoint;
+          postForm.target = frameName;
+          postForm.acceptCharset = 'UTF-8';
+          postForm.style.display = 'none';
+
+          const payload = Object.assign({}, values, {
+            action: action,
+            requestId: requestId,
+            _honey: document.getElementById('_honey').value
+          });
+
+          Object.keys(payload).forEach((key) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = payload[key] == null ? '' : String(payload[key]);
+            postForm.appendChild(input);
+          });
+
+          document.body.appendChild(postForm);
+          postForm.submit();
+          postForm.remove();
+        });
+      }
+
+      emailInput.addEventListener('input', () => {
+        if (verifiedEmail && currentEmail() !== verifiedEmail) {
+          invalidateVerification();
+        }
+      });
+
+      sendButton.addEventListener('click', async () => {
+        if (!emailInput.checkValidity() || !currentEmail()) {
+          emailInput.reportValidity();
+          return;
+        }
+        if (requestInProgress) return;
+
+        requestInProgress = true;
+        sendButton.disabled = true;
+        verificationStatus.textContent = 'Sending verification code…';
+
+        try {
+          const result = await postToBackend('sendOtp', { email: currentEmail() });
+          verificationStatus.textContent = result.message || 'Request completed.';
+          if (result.ok) {
+            otpEntry.hidden = false;
+            otpInput.focus();
+          }
+        } catch (error) {
+          verificationStatus.textContent = error.message;
+        } finally {
+          requestInProgress = false;
+          sendButton.disabled = Boolean(verificationToken);
+        }
+      });
+
+      verifyButton.addEventListener('click', async () => {
+        if (!emailInput.checkValidity() || !/^[0-9]{6}$/.test(otpInput.value.trim())) {
+          otpInput.setCustomValidity('Enter the six-digit code sent to your email.');
+          otpInput.reportValidity();
+          otpInput.setCustomValidity('');
+          return;
+        }
+        if (requestInProgress) return;
+
+        requestInProgress = true;
+        verifyButton.disabled = true;
+        verificationStatus.textContent = 'Verifying code…';
+
+        try {
+          const result = await postToBackend('verifyOtp', {
+            email: currentEmail(),
+            otp: otpInput.value.trim()
+          });
+
+          verificationStatus.textContent = result.message || 'Request completed.';
+          if (result.ok && result.verificationToken) {
+            verifiedEmail = currentEmail();
+            verificationToken = result.verificationToken;
+            emailInput.readOnly = true;
+            otpInput.readOnly = true;
+            sendButton.disabled = true;
+            verifyButton.disabled = true;
+            submitButton.disabled = false;
+            verificationStatus.textContent = 'Email verified. Complete the form and submit your enquiry.';
+          } else {
+            verifyButton.disabled = false;
+          }
+        } catch (error) {
+          verificationStatus.textContent = error.message;
+          verifyButton.disabled = false;
+        } finally {
+          requestInProgress = false;
+        }
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (requestInProgress) return;
+        if (!verificationToken || currentEmail() !== verifiedEmail) {
+          formStatus.textContent = 'Please verify your email address before submitting.';
+          return;
+        }
+        if (!form.reportValidity()) return;
+
+        requestInProgress = true;
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting…';
+        formStatus.textContent = 'Submitting your verified enquiry…';
+
+        const payload = {
+          name: form.elements.name.value,
+          email: currentEmail(),
+          organisation: form.elements.organisation.value,
+          phone: form.elements.phone.value,
+          interest: form.elements.interest.value,
+          message: form.elements.message.value,
+          verificationToken: verificationToken
+        };
+
+        try {
+          const result = await postToBackend('submitEnquiry', payload);
+          formStatus.textContent = result.message || 'Request completed.';
+
+          if (result.ok) {
+            form.reset();
+            emailInput.readOnly = false;
+            otpInput.readOnly = false;
+            otpEntry.hidden = true;
+            verifiedEmail = '';
+            verificationToken = '';
+            sendButton.disabled = false;
+            verifyButton.disabled = false;
+            submitButton.disabled = true;
+            verificationStatus.textContent = '';
+          } else {
+            // Backend consumes the verification token on successful send only.
+            // If delivery failed after token consumption, request a fresh OTP.
+            if (/verify your email again|verification has expired|already used/i.test(result.message || '')) {
+              invalidateVerification();
+            } else {
+              submitButton.disabled = false;
+            }
+          }
+        } catch (error) {
+          formStatus.textContent = error.message + ' If needed, request a new verification code.';
+          submitButton.disabled = false;
+        } finally {
+          requestInProgress = false;
+          submitButton.textContent = 'Submit enquiry ↗';
+        }
       });
     })();
   </script>
